@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>食譜搜尋器</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #fff8f0;
+    }
+    h1 {
+      text-align: center;
+      color: #ff6347;
+    }
+    #search-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      padding: 10px;
+      width: 250px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #ff6347;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin-left: 10px;
+    }
+    #results {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .meal-card {
+      width: 200px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      background-color: #fff5f0;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+    }
+    .meal-card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .meal-card a {
+      display: inline-block;
+      margin-top: 10px;
+      text-decoration: none;
+      color: white;
+      background-color: #ff6347;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>食譜搜尋器</h1>
+  <div id="search-container">
+    <input type="text" id="ingredient" placeholder="輸入食材，例如：chicken">
+    <button onclick="searchRecipes()">搜尋食譜</button>
+  </div>
+  <div id="results"></div>
+
+  <script>
+    async function searchRecipes() {
+      const ingredient = document.getElementById('ingredient').value.trim();
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = ''; // 清空結果
+
+      if (!ingredient) {
+        alert('請輸入食材');
+        return;
+      }
+
+      try {
+        const response = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${ingredient}`);
+        const data = await response.json();
+
+        if (!data.meals) {
+          resultsDiv.innerHTML = '<p>找不到相關食譜。</p>';
+          return;
+        }
+
+        data.meals.forEach(meal => {
+          const mealCard = document.createElement('div');
+          mealCard.className = 'meal-card';
+          mealCard.innerHTML = `
+            <h3>${meal.strMeal}</h3>
+            <img src="${meal.strMealThumb}" alt="${meal.strMeal}">
+            <a href="https://www.themealdb.com/meal.php?c=${meal.idMeal}" target="_blank">查看作法</a>
+          `;
+          resultsDiv.appendChild(mealCard);
+        });
+
+      } catch (error) {
+        console.error(error);
+        resultsDiv.innerHTML = '<p>搜尋失敗，請稍後再試。</p>';
+      }
+    }
+  </script>
+</body>
+</html>
